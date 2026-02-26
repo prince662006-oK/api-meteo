@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Météo-Express</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            margin-top: 30px;
+            color: white;
+            text-align: center;
+        }
+
+        .champ {
+            margin-top: 50px;
+            display: flex;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            border-radius: 25px;
+            overflow: hidden;
+            background: white;
+        }
+
+        .champ input {
+            width: 250px;
+            padding: 15px 20px;
+            border: none;
+            outline: none;
+            font-size: 16px;
+        }
+
+        .champ button {
+            padding: 0 25px;
+            border: none;
+            background: #1e3a8a;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .affiche {
+            display: none; 
+            margin-top: 40px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 30px;
+            border-radius: 20px;
+            width: 300px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            flex-direction: column;
+        }
+
+        .affiche h2 { margin: 0; color: #333; }
+        .temp { font-size: 3rem; font-weight: bold; color: #f39c12; margin: 10px 0; }
+        .details { display: flex; justify-content: space-between; margin-top: 20px; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Météo-Express ☀️</h1>
+    </header>
+
+    <div class="champ">
+        <input type="text" id="villeInput" placeholder="Entrez une ville (ex: Man)">
+        <button id="recherche">Rechercher</button>
+    </div>
+
+    <div class="affiche" id="resultat">
+        <h2 id="lieu">Ville</h2>
+        <div class="temp" id="temperature">--°C</div>
+        <p id="condition">Ciel dégagé</p>
+        <div class="details">
+            <span id="humidite">💧 --%</span>
+            <span id="vent">💨 -- km/h</span>
+        </div>
+    </div>
+
+<script>
+    const bouton = document.getElementById("recherche");
+    const input = document.getElementById("villeInput");
+    const resultat = document.getElementById("resultat");
+
+    bouton.addEventListener("click", () => {
+        let villeSaisie = input.value.trim();
+        if (!villeSaisie) return alert("Entrez une ville !");
+
+        const url = `https://wttr.in/${villeSaisie},CI?format=j1&lang=fr`;
+
+        bouton.innerText = "Recherche...";
+
+        fetch(url)
+            .then(res => res.json())
+          .then(data => {
+
+    if (!data.current_condition || !data.nearest_area) {
+        alert("Ville introuvable !");
+        return;
+    }
+
+    const current = data.current_condition[0];
+    const area = data.nearest_area[0];
+
+    document.getElementById("lieu").innerText =
+        `${area.areaName[0].value}, Côte d'Ivoire`;
+
+    document.getElementById("temperature").innerText =
+        current.temp_C + "°C";
+
+    const conditionFr = current.lang_fr
+        ? current.lang_fr[0].value
+        : current.weatherDesc[0].value;
+
+    document.getElementById("condition").innerText = conditionFr;
+
+    document.getElementById("humidite").innerText =
+        "💧 Humidité : " + current.humidity + "%";
+
+    document.getElementById("vent").innerText =
+        "💨 Vent : " + current.windspeedKmph + " km/h";
+
+    resultat.style.display = "flex";
+})
+            .catch(() => alert("Erreur de connexion ou ville introuvable."))
+            .finally(() => bouton.innerText = "Rechercher");
+    });
+</script>
+</body>
+</html>
